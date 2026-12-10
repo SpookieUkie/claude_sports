@@ -1,6 +1,6 @@
 # Project settings read by every agent. Change only via the CEO with Curtis's approval.
 
-name: "[PROJECT NAME: from PRODUCT_CONTEXT.md]"
+name: "NHL Goals by Period (claude_sports)"
 
 # greenfield: building from scratch.
 # brownfield: every change is a delta spec against existing code (see docs/workflow.md §5).
@@ -13,7 +13,7 @@ gates:
 
 # Next free IDs (the CEO increments these).
 next_ids:
-  feature: 1
+  feature: 9
   adr: 1
 
 # Filled in by the engineer once the stack is chosen (greenfield) via an ADR.

@@ -1,0 +1,33 @@
+Season,Season Type,Team,Over,Under,Push,Over Units,Under Units,Over ROI,Under ROI
+2024-25,Season,Anaheim Ducks,19,13,0,0.6,-4.85,0.0135,-0.149
+2024-25,Season,Boston Bruins,19,12,0,4.1,-8.7,0.107,-0.2582
+2024-25,Season,Buffalo Sabres,19,10,0,5.55,-8.55,0.1393,-0.2903
+2024-25,Season,Calgary Flames,14,17,0,-9.45,3.9,-0.2261,0.123
+2024-25,Season,Carolina Hurricanes,11,20,0,-15.1,9.75,-0.3696,0.3023
+2024-25,Season,Chicago Blackhawks,14,19,0,-12.35,6.55,-0.2711,0.1947
+2024-25,Season,Colorado Avalanche,14,17,0,-9.35,4.4,-0.2108,0.1395
+2024-25,Season,Columbus Blue Jackets,14,19,0,-13.25,7.3,-0.274,0.2195
+2024-25,Season,Dallas Stars,20,12,0,4.35,-8.65,0.1036,-0.2613
+2024-25,Season,Detroit Red Wings,19,11,0,3.95,-8,0.0978,-0.2585
+2024-25,Season,Edmonton Oilers,21,10,0,5.45,-9,0.1173,-0.2889
+2024-25,Season,Florida Panthers,20,10,0,7.15,-10.8,0.1855,-0.3445
+2024-25,Season,Los Angeles Kings,16,19,0,-7.15,1.2,-0.1696,0.031
+2024-25,Season,Minnesota Wild,15,20,0,-9.7,4.2,-0.2243,0.1111
+2024-25,Season,Montreal Canadiens,19,12,0,1.4,-5.4,0.0315,-0.1725
+2024-25,Season,Nashville Predators,15,16,0,-6.45,1.2,-0.1585,0.0372
+2024-25,Season,New Jersey Devils,10,24,0,-22.3,15.65,-0.4869,0.4452
+2024-25,Season,New York Islanders,16,17,0,-5.45,-0.1,-0.1323,-0.0028
+2024-25,Season,New York Rangers,21,10,0,7.4,-10.6,0.1745,-0.3392
+2024-25,Season,Ottawa Senators,13,20,0,-13.1,7.35,-0.3036,0.2112
+2024-25,Season,Philadelphia Flyers,16,16,0,-5.1,0.45,-0.119,0.0136
+2024-25,Season,Pittsburgh Penguins,13,21,0,-16.3,9.95,-0.3424,0.2851
+2024-25,Season,San Jose Sharks,22,13,0,4,-8.05,0.0828,-0.2284
+2024-25,Season,Seattle Kraken,19,13,0,2.65,-6.45,0.0647,-0.1917
+2024-25,Season,St. Louis Blues,20,13,0,3.75,-8,0.0904,-0.2282
+2024-25,Season,Tampa Bay Lightning,16,14,0,-3.85,-0.6,-0.0885,-0.0198
+2024-25,Season,Toronto Maple Leafs,21,11,0,6.7,-10.35,0.1571,-0.3127
+2024-25,Season,Utah Hockey Club,17,15,0,-3.05,-1.95,-0.072,-0.059
+2024-25,Season,Vancouver Canucks,13,19,0,-10.2,4.9,-0.2632,0.1392
+2024-25,Season,Vegas Golden Knights,14,15,0,-6.1,1.7,-0.157,0.0568
+2024-25,Season,Washington Capitals,19,11,0,5.3,-8.05,0.1355,-0.256
+2024-25,Season,Winnipeg Jets,17,16,0,-3.25,-1.45,-0.0778,-0.041
