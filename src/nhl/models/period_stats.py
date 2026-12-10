@@ -19,7 +19,7 @@ class TeamPeriodStats(Base):
     team_id: Mapped[int] = mapped_column(ForeignKey("team.id"), primary_key=True)
     gp: Mapped[int] = mapped_column(Integer)
     w: Mapped[int] = mapped_column(Integer)
-    l: Mapped[int] = mapped_column(Integer)  # noqa: E741
+    l: Mapped[int] = mapped_column(Integer)
     ot: Mapped[int] = mapped_column(Integer)
     pts: Mapped[int] = mapped_column(Integer)
     pts_pct: Mapped[float] = mapped_column(Float)

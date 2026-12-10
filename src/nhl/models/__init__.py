@@ -6,6 +6,13 @@ from nhl.models.team import Team, TeamAlias, UnresolvedName
 from nhl.models.team_form import TeamForm
 
 __all__ = [
-    "Game", "OddsLine", "OddsSnapshot", "OuRecord", "TeamPeriodStats",
-    "Team", "TeamAlias", "UnresolvedName", "TeamForm",
+    "Game",
+    "OddsLine",
+    "OddsSnapshot",
+    "OuRecord",
+    "Team",
+    "TeamAlias",
+    "TeamForm",
+    "TeamPeriodStats",
+    "UnresolvedName",
 ]
