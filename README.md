@@ -1,4 +1,23 @@
-# Agent Team
+# claude_sports: NHL first-period summary
+
+Rebuilds the *NHL Goals by Period* Excel workbook as a Python web app, using a spec-driven AI agent team.
+
+## Run it
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -e .[dev]
+nhl import-workbook          # load every tab from docs/product/source/csv
+nhl serve                    # http://127.0.0.1:8000  (open ?date=2025-03-20 via the date picker)
+pytest                       # 69 tests, including the golden check against the workbook
+python scripts/build_prototype.py   # dist/prototype.html, runs without a server
+```
+
+Assumptions: `docs/product/ASSUMPTIONS.md`. Board: `work/STATUS.md`.
+
+---
+
+## The agent team
 
 A spec-driven AI product team for Claude Code: a **CEO** agent overseeing a **Product Manager**, **Business Analyst**, **UX Designer**, **Spec Ticket Creator** and **Spec-Driven Engineer**, with you approving every stage before anything is built.
 
