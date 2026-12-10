@@ -1,7 +1,7 @@
 ---
 id: FEAT-002
 type: design
-status: in-review
+status: approved
 owner: ux-designer
 updated: 2026-12-10
 ---

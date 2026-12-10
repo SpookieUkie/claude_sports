@@ -2,7 +2,7 @@
 id: FEAT-002
 title: "Schedule"
 type: brief
-status: in-review
+status: approved
 owner: product-manager
 updated: 2026-12-10
 sources: [PRODUCT_CONTEXT §4.1 Game list, §4.7]

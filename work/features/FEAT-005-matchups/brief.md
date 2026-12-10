@@ -2,7 +2,7 @@
 id: FEAT-005
 title: "Matchups & team form (covers.com)"
 type: brief
-status: in-review
+status: approved
 owner: product-manager
 updated: 2026-12-10
 sources: [PRODUCT_CONTEXT §4.2, §4.1 cols M, N, AE, AF]

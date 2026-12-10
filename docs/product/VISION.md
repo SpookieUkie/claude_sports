@@ -1,6 +1,6 @@
 ---
 type: vision
-status: in-review
+status: approved
 owner: product-manager
 updated: 2026-12-10
 sources: [PRODUCT_CONTEXT.md §1–6]

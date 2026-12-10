@@ -1,7 +1,7 @@
 ---
 id: FEAT-004
 type: requirements
-status: in-review
+status: approved
 owner: business-analyst
 updated: 2026-12-10
 brief: ./brief.md

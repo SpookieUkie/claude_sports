@@ -2,7 +2,7 @@
 id: FEAT-007
 title: "Daily summary (dashboard, calculations, PLAY? signal)"
 type: brief
-status: in-review
+status: approved
 owner: product-manager
 updated: 2026-12-10
 sources: [PRODUCT_CONTEXT §4.1, §6 BR-1..BR-7, §5]

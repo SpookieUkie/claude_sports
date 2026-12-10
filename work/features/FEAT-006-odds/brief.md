@@ -2,7 +2,7 @@
 id: FEAT-006
 title: "Odds (full game and 1st period)"
 type: brief
-status: in-review
+status: approved
 owner: product-manager
 updated: 2026-12-10
 sources: [PRODUCT_CONTEXT §4.5, §4.1 cols D–H, §5 D2 D3]

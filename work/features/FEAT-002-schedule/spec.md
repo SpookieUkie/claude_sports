@@ -1,7 +1,7 @@
 ---
 id: FEAT-002
 type: spec
-status: in-review
+status: approved
 owner: spec-ticket-creator
 updated: 2026-12-10
 mode: greenfield

@@ -2,7 +2,7 @@
 id: FEAT-001
 title: "Teams reference & project foundation"
 type: brief
-status: in-review
+status: approved
 owner: product-manager
 updated: 2026-12-10
 sources: [PRODUCT_CONTEXT §4.6, §5 D1 D8]

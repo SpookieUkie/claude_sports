@@ -2,7 +2,7 @@
 id: FEAT-003
 title: "Goals by period (all, road, home)"
 type: brief
-status: in-review
+status: approved
 owner: product-manager
 updated: 2026-12-10
 sources: [PRODUCT_CONTEXT §4.3, §4.1 cols I–L, O–X]

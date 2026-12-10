@@ -1,6 +1,6 @@
 ---
 type: roadmap
-status: in-review
+status: approved
 owner: product-manager
 updated: 2026-12-10
 ---
