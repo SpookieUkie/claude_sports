@@ -18,5 +18,5 @@ _Maintained by the CEO. Rebuild with `/status`._
 | FEAT-008 Profit/Loss | Summary M1:M4 | Brief blocked | – | Answers to brief questions | Curtis |
 
 ## Build plan once approved
-1. **Phase A, works offline from the workbook data (19 tasks):** 001-01…04 → 002-01/02, 003-01/02, 004-01/02, 005-01/03, 006-01/02/04 → 007-01…05. Result: the dashboard reproduces the 2025-03-20 Summary (formula check already passes for all 13 comparable games).
+1. **Phase A, works offline from the workbook data (20 tasks):** 001-01…04 → 002-01/02, 003-01/02, 004-01/02, 005-01/03, 006-01/02/04 → 007-01…05. Result: the dashboard reproduces the 2025-03-20 Summary (formula check already passes for all 13 comparable games).
 2. **Phase B, live data (6 tasks):** 002-03, 003-03, 004-03, 005-02, 006-03 → 007-06. Needs Q2/Q6 answers and network access to the source sites.
