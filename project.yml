@@ -1,0 +1,23 @@
+# Project settings read by every agent. Change only via the CEO with Curtis's approval.
+
+name: "[PROJECT NAME: from PRODUCT_CONTEXT.md]"
+
+# greenfield: building from scratch.
+# brownfield: every change is a delta spec against existing code (see docs/workflow.md §5).
+mode: greenfield
+
+# Gates Curtis lets the CEO approve on his behalf. Empty = Curtis approves all.
+# 1 = brief, 2 = requirements + design, 3 = spec + tasks, 4 = task done
+gates:
+  delegated_to_ceo: []
+
+# Next free IDs (the CEO increments these).
+next_ids:
+  feature: 1
+  adr: 1
+
+# Filled in by the engineer once the stack is chosen (greenfield) via an ADR.
+stack:
+  language: "[TBD: ADR]"
+  framework: "[TBD: ADR]"
+  test_command: "[TBD: ADR]"
