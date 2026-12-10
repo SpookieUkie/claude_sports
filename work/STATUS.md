@@ -4,7 +4,7 @@ _Maintained by the CEO. Rebuild with `/status`._
 
 **Mode:** greenfield · **Updated:** 2026-12-10
 
-**Waiting on Curtis:** (1) platform choice, (2) approval of FEAT-001–007 specs and tasks, (3) the VBA (.xlsm or exported modules), (4) answers in PRODUCT_CONTEXT §7.
+**Waiting on Curtis:** (1) approval of FEAT-001–007 specs and tasks, (2) the VBA (.xlsm or exported modules), (3) answers in PRODUCT_CONTEXT §7.
 
 | Feature | Replaces | Stage | Tasks | Next action | Owner |
 |---|---|---|---|---|---|

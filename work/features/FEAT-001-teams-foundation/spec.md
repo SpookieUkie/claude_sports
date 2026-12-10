@@ -11,15 +11,14 @@ mode: greenfield
 ## Overview
 Create the application skeleton and the team registry every ingest component uses to turn source names into team ids.
 
-## Technical approach (pending ADR-001)
-Assumes the recommended platform: **Python 3.12, SQLite (SQLAlchemy + Alembic), FastAPI, pytest, httpx, BeautifulSoup**. Layout:
+## Technical approach (platform chosen by Curtis 2026-12-10, see DECISIONS.md)
+Platform: **Python 3.12, SQLite (SQLAlchemy + Alembic), FastAPI, pytest, httpx, BeautifulSoup**. Layout:
 ```
 src/nhl/
   config.py      db.py      models/      teams/resolver.py
   ingest/<source>.py   calc/   web/   cli.py
 tests/  (fixtures read from docs/product/source/)
 ```
-If Curtis picks another platform, only TASK-001-01 and the file paths change; the behaviour below stands.
 
 ## Behaviour
 - `normalize(name)`: trim, collapse spaces, NFKD + strip accents, casefold, drop `.` (REQ-001-03).

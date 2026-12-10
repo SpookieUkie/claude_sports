@@ -18,6 +18,6 @@ next_ids:
 
 # Filled in by the engineer once the stack is chosen (greenfield) via an ADR.
 stack:
-  language: "[TBD: ADR]"
-  framework: "[TBD: ADR]"
-  test_command: "[TBD: ADR]"
+  language: "Python 3.12"
+  framework: "FastAPI + SQLAlchemy/SQLite + Jinja2/HTMX"
+  test_command: "pytest"

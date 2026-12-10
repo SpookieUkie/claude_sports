@@ -28,4 +28,4 @@ A project skeleton, and one team registry where any source's spelling resolves t
 - Non-goals: divisions/standings features; Odds Shark / Vegas Insider aliases beyond storing them.
 
 ## Open questions
-- Stack depends on Curtis's platform decision (ADR-001).
+- None (platform decided 2026-12-10: Python web app).
