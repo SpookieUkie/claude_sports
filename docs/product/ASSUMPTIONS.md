@@ -14,7 +14,15 @@ Curtis asked for every assumption to be listed. Each one is either a guess about
 | A7 | Montreal should show stats (the sheet blanks them because of "Montréal" vs "Montreal"). | Treated as a bug, not intent. | Montreal games |
 | A8 | Utah Hockey Club inherits the Arizona Coyotes names in the Teams tab. | The Teams row was never updated. | Team names |
 | A9 | H ATS / V ATS tabs are stored but not used in calculations. | No formula reads them today. | 1P over/under |
-| A10 | Profit/Loss is not built. | The sheet has only a placeholder; FEAT-008 needs your answers. | FEAT-008 |
+| A10 | Profit/Loss is filled by a **plays tracker**: every OVER 1.5 signal is recorded on its day, 1 unit, priced at the captured 1P "O 1.5" price or -110 if none, and settled from nhl.com 1st-period scores. You can untick plays you didn't make and edit price, stake or result. | The sheet has only an empty "Total Unit Profit/Loss" cell. FEAT-008 can still replace this with your real rules. | Plays & P/L tab |
+| A11 | **1st-period over/under records are computed** from nhl.com per-game lines (over when both teams' 1P goals exceed 1.5) instead of scraped from evanalytics. Units/ROI columns are left empty. | evanalytics loads its table by script and blocks automated access. On 9 Dec 2026 the computed records matched evanalytics exactly (Anaheim 22-10 all, 12-4 home, 10-6 road). | % 1P over, the signal |
+| A12 | evanalytics' second and third column groups are home and away (answers Q7). | Confirmed against computed home/road records. | Away/Home 1P |
+| A13 | The season follows the date: September onward is the season starting that year (Dec 2026 = 2026-27). | Live data must not mix seasons. | All live stats |
+| A14 | Utah is now "Utah Mammoth" on nhl.com and centsports; both names map to the same team. Montréal's accent is matched. | Seen on the live sites 9 Dec 2026. | Team matching |
+| A15 | The schedule comes from nhl.com's public schedule API (answers Q2 for now). | Most reliable source, gives start times. | Schedule |
+| A16 | Scraping covers.com and centsports.com pages once per button press is acceptable (Q6). One request per page, no login, with a plain user agent. | You asked for live fetches. | Form, Odds |
+| A17 | Refresh Odds also re-records plays, so a new signal picks up its 1P price. | Price capture for P/L. | Plays |
+| A18 | The workbook's Teams divisions are the old ones (e.g. Southeast). The Teams tab lets you correct them; nothing calculates from divisions. | Found while building the tab. | Teams |
 
 ## About the build
 | # | Assumption | Note |
@@ -22,9 +30,12 @@ Curtis asked for every assumption to be listed. Each one is either a guess about
 | B1 | Python 3.12+ (tested on 3.13), SQLite, FastAPI, vanilla JS page. | Per your platform choice. The spec said Jinja2 + HTMX; the page uses one HTML file with plain JavaScript instead, so the same page can run with the server or as a self-contained prototype. |
 | B2 | No Alembic migrations yet; tables are created on start. | Add Alembic once the schema settles. |
 | B3 | Times are Eastern, as in the Schedule tab and the odds pages. | |
-| B4 | In the prototype, "Today" means 20 Mar 2025 (the workbook's snapshot) and data covers 1 Mar to 17 Apr 2025. | Real dates have no data until the live fetchers exist. |
-| B5 | Refresh buttons in the prototype show a message instead of fetching. | Live fetchers (Phase B) are not built. |
+| B4 | In the prototype, "Today" means 20 Mar 2025 (the workbook's snapshot) and data covers 1 Mar to 17 Apr 2025. | The local app uses real dates and live data. |
+| B5 | Refresh buttons in the prototype show a message; they fetch live only in the local app. Prototype edits are saved in the browser; local-app edits are saved in data/nhl.db. | A shared page can't reach the source sites. |
+| B7 | The prototype's back-tested plays use season stats as of 20 Mar 2025 for every day from 1 Mar, so plays before 20 Mar see stats from the future. | The workbook holds one snapshot. | Prototype P/L only |
 | B6 | Design: rink-inspired (white ice, red goal line = threshold, blue lines between sections), Barlow Condensed + Inter. | No brand was given. |
 
 ## Not built, and why
-- **Live data fetchers** (TASK-002-03, 003-03, 004-03, 005-02, 006-03) and wiring them into Daily Update (rest of 007-06). They need your answers on Q2 (schedule source) and Q6 (OK to scrape covers, centsports, evanalytics), the VBA, and network access to those sites from wherever they're built. This cloud session is blocked from nhle.com, so a fetcher written here could not be tested against the real site.
+- **VBA parity**: still unknown without the .xlsm; button behaviour is inferred (A1).
+- **Alembic migrations** (B2).
+- **Scheduled automatic updates**: Daily Update runs when you press it or run `nhl update`.
