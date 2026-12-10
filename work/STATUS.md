@@ -14,7 +14,7 @@ _Maintained by the CEO. Rebuild with `/status`._
 | FEAT-004 1P over/under | ATS- 1st P, H, V | Gate 4 in-review | 2/3 | 004-03 needs Q6/Q7 | Curtis |
 | FEAT-005 Matchups & form | NHL Matchups | Gate 4 in-review | 2/3 | 005-02 needs Q6 | Curtis |
 | FEAT-006 Odds | Odds, Odds 1P | Gate 4 in-review | 3/4 | 006-03 needs Q6 | Curtis |
-| FEAT-007 Daily summary | Summary | Gate 4 in-review | 5/6 (+006 partial) | 007-06 needs fetchers + VBA | Curtis |
+| FEAT-007 Daily summary | Summary | Gate 4 in-review | 5/6 (007-06 partial) | 007-06 needs fetchers + VBA | Curtis |
 | FEAT-008 Profit/Loss | Summary M1:M4 | Brief blocked | – | Answers to brief questions | Curtis |
 
 ## Done overnight (2026-12-10), branch `build/phase-a`
