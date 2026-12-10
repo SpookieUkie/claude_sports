@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHL first period summary</title>
+<meta name="claude:search" content="A daily NHL first-period betting research dashboard. Pick a date to see every game with odds, records, goals by period, 1st-period over/under history, projected totals and an OVER 1.5 signal. Styled like a rink scoreboard with a bar chart of each game's chance of a first-period over and a full summary table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a game-night research sheet, dense and exact
+   IDEA the rink: white ice, the red goal line marks the signal threshold, blue lines divide the sections
+   PICTURE the slate chart: one bar per game for % chance of a 1P over, red threshold line you can drag
+   COLOUR ice white ground, ink #0f1b2d, rink red #c8102e (plays), blue line #1f4fd1 (support)
+   TYPE Barlow Condensed (scoreboard figures, titles) + Inter (text, table)
+   LAYOUT laptop: toolbar, finding + slate chart beside key figures, full summary table below; phone: stacked, essentials columns */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1420);--ink:light-dark(#0f1b2d,#e8eef6);--mute:light-dark(#5b6878,#93a1b3);--rule:light-dark(#dde3ea,#223144);--soft:light-dark(#f3f6f9,#101c2b);--red:light-dark(#c8102e,#ff4d5e);--blue:light-dark(#1f4fd1,#6f95ff);--bar:light-dark(#c7d3e3,#2a3c55);--good:light-dark(#1d8a4e,#4cc98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:18px max(4vw,16px)}
+.wrap{max-width:1400px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums}
+.top{border-bottom:3px solid var(--blue);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.brand{font:700 28px/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+.brand span{color:var(--red)}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 50%,transparent);outline-offset:1px}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.sq{width:44px;padding:0;font-size:20px}
+input[type=date],select{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+.fresh{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);padding-top:10px}
+.fresh b{font-weight:600;color:var(--ink)}.fresh .bad b{color:var(--red)}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:28px;align-items:start}
+h1{font:700 clamp(30px,4vw,46px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 14px}
+.slate{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;position:relative}
+.slate .g{font-weight:600;white-space:nowrap;font-size:14px}
+.slate .g small{font-weight:400;color:var(--mute)}
+.track{position:relative;height:26px;background:var(--soft);border-radius:4px}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--bar);border-radius:4px}
+.fill.play{background:var(--red)}
+.line{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--red)}
+.pv{font:600 16px "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap}
+.pill{font:700 13px Inter,sans-serif;color:#fff;background:var(--red);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.slate .row,.slate .axrow{display:contents}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.axl{font-size:13px;color:var(--mute);grid-column:3/5}
+.side{display:grid;gap:12px}
+.fig{border-top:1px solid var(--rule);padding-top:10px}
+.fig .v{font:700 40px/1 "Barlow Condensed",sans-serif}
+.fig .v.red{color:var(--red)}
+.fig .l{font-size:13px;color:var(--mute)}
+.thr label{font-size:13px;color:var(--mute);display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--red);height:44px}
+.tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:3px solid var(--blue);padding-top:14px}
+.tbar h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0}
+.scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:8px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule)}
+thead th{position:sticky;top:0;background:var(--soft);font-weight:600;color:var(--mute);vertical-align:bottom}
+thead tr.grp th{color:var(--ink);font:600 14px "Barlow Condensed",sans-serif;text-align:center;border-left:2px solid var(--rule)}
+th.l,td.l{text-align:left}
+td.team{text-align:left;font-weight:600;cursor:pointer;background:var(--bg);position:sticky;left:0;z-index:1}
+td.team:hover{color:var(--blue)}
+td.team small{font-weight:400;color:var(--mute)}
+tr.v td{border-bottom-color:transparent}
+tr.h td{border-bottom:2px solid var(--rule)}
+td.gs{border-left:2px solid var(--rule)}
+td.pc{font-weight:600}
+td.playcell .pill{display:inline-block}
+.warn{display:inline-block;margin-left:6px;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--red) 15%,var(--bg));color:var(--red);font:700 12px/18px Inter;text-align:center}
+.essentials .x{display:none}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;max-width:min(560px,92vw);font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.2);display:none}
+dialog{border:1px solid var(--rule);border-radius:12px;padding:0;max-width:min(520px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,32,.45)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:3px solid var(--blue)}
+.dh h3{font:700 26px/1 "Barlow Condensed",sans-serif;margin:0}
+.db{padding:12px 16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px}
+.db div{border-top:1px solid var(--rule);padding-top:6px}
+.db b{display:block;font:700 22px "Barlow Condensed",sans-serif}
+.db span{font-size:13px;color:var(--mute)}
+.db .wide{grid-column:1/-1;font-size:13px;color:var(--red);border:0}
+footer{color:var(--mute);font-size:13px}
+details summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details li{margin:4px 0}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}}
+@media(max-width:600px){.slate{display:block}.slate .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-bottom:8px}.slate .track{grid-column:1/-1;grid-row:2;height:18px}.slate .pv.p1,.slate .axrow{display:none}.brand{font-size:24px}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .4s ease,background .2s}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <p class="brand">NHL <span>1st period</span></p>
+  <div class="ctrls">
+    <button class="sq" id="prev" aria-label="Previous day">−</button>
+    <button id="today">Today</button>
+    <button class="sq" id="next" aria-label="Next day">+</button>
+    <input type="date" id="pick" aria-label="Date">
+    <button id="odds">Refresh Odds</button>
+    <button class="primary" id="update">Daily Update</button>
+  </div>
+</header>
+<div class="band" style="padding-top:0"><div class="wrap">
+  <div class="fresh" id="fresh"></div>
+  <p class="note" id="mode"></p>
+</div></div>
+
+<main>
+<section class="band" style="padding-top:4px"><div class="wrap hero">
+  <div>
+    <h1 id="finding">Loading the slate…</h1>
+    <p class="sub" id="subline"></p>
+    <div class="slate" id="slate" aria-label="Chance of a first-period over per game"></div>
+  </div>
+  <aside class="side">
+    <div class="fig"><div class="v num" id="kGames">–</div><div class="l" id="kGamesL">games</div></div>
+    <div class="fig"><div class="v red num" id="kPlays">–</div><div class="l">OVER 1.5 plays</div></div>
+    <div class="fig"><div class="v num" id="kProj">–</div><div class="l">avg projected 1st-period goals</div></div>
+    <div class="fig thr">
+      <label for="thr"><span>Signal threshold</span><b class="num" id="thrv">58%</b></label>
+      <input type="range" id="thr" min="45" max="70" step="0.5" value="58">
+      <div class="l">The workbook flags OVER 1.5 when the average of both teams' 1P over % is above 58%.</div>
+    </div>
+  </aside>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="tbar">
+    <h2>Summary</h2>
+    <div class="ctrls">
+      <select id="sort" aria-label="Sort games"><option value="sched">Schedule order</option><option value="pct">Highest 1P over chance</option><option value="p1">Highest projected 1P</option></select>
+      <select id="cols" aria-label="Columns"><option value="all">All columns</option><option value="ess">Essentials</option></select>
+    </div>
+  </div>
+  <div class="scroll"><table id="tbl"></table></div>
+  <p class="note">Two rows per game: visitor first (@), home second. Per-game columns sit on the visitor row. Colour scales run red (low) to green (high) across the slate, as in the workbook. Click a team for its form and 1P betting record.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <details id="assume"><summary>How the numbers are calculated</summary>
+    <ul>
+      <li>% games 1P over = 1P overs ÷ games played. % chance 1P over = average of both teams.</li>
+      <li>Projected 1P = both teams' 1P goals for, plus both teams' 1P goals against, each ÷ combined games played. Game projection uses full-game goals.</li>
+      <li>Away/Home 1P columns use road stats for the visitor and home stats for the home team.</li>
+      <li>Odds only show for the date they were captured; a missing market is called out in the freshness strip.</li>
+    </ul>
+  </details>
+</div></section>
+</main>
+<footer class="band"><div class="wrap" id="foot">Data: nhl.com stats, evanalytics, covers.com, centsports.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="dlg"><div class="dh"><h3 id="dt"></h3><button id="dclose" aria-label="Close">✕</button></div><div class="db" id="dbody"></div></dialog>
+
+<script type="application/json" id="embedded">null</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EMB = JSON.parse($('embedded').textContent);
+const STATIC = !!EMB;
+const state = {date: null, data: null, thr: 0.58, sort: 'sched', cols: 'all'};
+
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const nice = s => parse(s).toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+const pct = x => x == null ? '' : (x * 100).toFixed(1) + '%';
+const f = (x, n = 2) => x == null || x === '' ? '' : (typeof x === 'number' ? (Number.isInteger(x) && n !== 3 ? String(x) : x.toFixed(n)) : esc(x));
+const sgn = x => x == null || x === '' ? '' : (x > 0 ? '+' + x : String(x));
+const todayIso = () => STATIC ? EMB.today : iso(new Date());
+
+async function load(dateStr) {
+  state.date = dateStr;
+  $('pick').value = dateStr;
+  if (STATIC) {
+    state.data = EMB.days[dateStr] || {date: dateStr, games: [], fresh: EMB.days[EMB.today].fresh.map(x => ({...x, at: null}))};
+  } else {
+    $('finding').textContent = 'Loading the slate…';
+    try {
+      const r = await fetch(`/api/summary?date=${dateStr}`);
+      if (!r.ok) throw new Error(r.status);
+      state.data = await r.json();
+    } catch (e) {
+      $('finding').textContent = "Couldn't load the summary.";
+      $('subline').innerHTML = '<button id="retry">Try again</button>';
+      $('retry').onclick = () => load(dateStr);
+      return;
+    }
+  }
+  render();
+}
+
+const isPlay = g => g.pct != null && g.pct > state.thr;
+
+function render() {
+  const d = state.data, games = d.games;
+  const plays = games.filter(isPlay);
+  $('kGames').textContent = games.length;
+  $('kGamesL').textContent = games.length === 1 ? 'game' : 'games';
+  $('kPlays').textContent = plays.length;
+  const p1s = games.map(g => g.p1).filter(x => x != null);
+  $('kProj').textContent = p1s.length ? (p1s.reduce((a, b) => a + b, 0) / p1s.length).toFixed(2) : '–';
+  $('thrv').textContent = (state.thr * 100).toFixed(1).replace('.0', '') + '%';
+  $('fresh').innerHTML = (d.fresh || []).map(x => `<span class="${!x.at || x.stale ? 'bad' : ''}">${esc(x.name)} <b>${x.at ? esc((x.at.slice(11, 16) === '00:00' ? '' : x.at.slice(11, 16) + ' · ') + nice(x.at.slice(0, 10))) : 'missing'}${x.stale ? ' (stale)' : ''}</b></span>`).join('');
+
+  if (!games.length) {
+    $('finding').textContent = `No NHL games on ${nice(state.date)}.`;
+    $('subline').textContent = STATIC ? `The prototype holds data for ${EMB.first} to ${EMB.last}.` : 'Use − and + to move between days.';
+    $('slate').innerHTML = '';
+    $('tbl').innerHTML = '<tbody><tr><td class="empty">No games on this date.</td></tr></tbody>';
+    return;
+  }
+  const best = [...games].filter(g => g.pct != null).sort((a, b) => b.pct - a.pct)[0];
+  if (plays.length) {
+    const top = plays.sort((a, b) => b.pct - a.pct)[0];
+    $('finding').textContent = `${plays.length} OVER 1.5 play${plays.length > 1 ? 's' : ''} on ${nice(state.date)}: ${top.v.n} @ ${top.h.n}`;
+    $('subline').textContent = `${pct(top.pct)} chance of a 1st-period over, projected ${f(top.p1)} first-period goals.`;
+  } else {
+    $('finding').textContent = `No plays on ${nice(state.date)}`;
+    $('subline').textContent = best ? `Closest: ${best.v.n} @ ${best.h.n} at ${pct(best.pct)}, ${((state.thr - best.pct) * 100).toFixed(1)} points under the ${pct(state.thr)} threshold.` : '';
+  }
+  drawSlate(games);
+  drawTable(games);
+}
+
+const MAXP = 0.8;
+function drawSlate(games) {
+  const at = x => Math.max(0, Math.min(100, x / MAXP * 100));
+  const rows = [...games].sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
+  $('slate').innerHTML = rows.map(g => {
+    const p = isPlay(g);
+    return `<div class="row"><div class="g">${esc(g.v.a || g.v.n)} <small>@</small> ${esc(g.h.a || g.h.n)} <small>${esc(g.time)}</small></div>
+      <div class="track" title="${esc(g.v.n)} @ ${esc(g.h.n)}"><div class="fill ${p ? 'play' : ''}" style="width:${at(g.pct ?? 0)}%"></div><div class="line" style="left:${at(state.thr)}%"></div></div>
+      <div class="pv num">${g.pct == null ? '–' : pct(g.pct)}</div>
+      <div class="pv p1 num">${p ? '<span class="pill">OVER 1.5</span>' : (g.p1 == null ? '' : f(g.p1) + ' 1P')}</div></div>`;
+  }).join('') + `<div class="axrow"><div></div><div class="ticks"><span>0%</span><span>20%</span><span>40%</span><span>60%</span><span>80%</span></div><div class="axl">chance 1P over</div></div>`;
+}
+
+// column definitions: [label, group, getter(team, game, isVisitor), digits, scale?, essential?]
+const COLS = [
+  ['Game m/l', 'ODDS', t => sgn(t.ml), 0, 0, 1], ['Game O-U', 'ODDS', (t, g, v) => v ? f(g.total, 1) : '', 0, 0, 0],
+  ['1st P M/L', 'ODDS', t => sgn(t.p1ml), 0, 0, 1], ['1st P Spread', 'ODDS', t => esc(t.p1sp), 0, 0, 0], ['1st P O-U', 'ODDS', t => esc(t.p1tot), 0, 0, 1],
+  ['GP', 'RECORD', t => f(t.gp), 0, 0, 0], ['W', 'RECORD', t => f(t.w), 0, 0, 0], ['L', 'RECORD', t => f(t.l), 0, 0, 0], ['OT', 'RECORD', t => f(t.ot), 0, 0, 0],
+  ['GF per gm', 'GOALS/GAME', t => f(t.gfa), 0, 0, 0], ['GA per gm', 'GOALS/GAME', t => f(t.gaa), 0, 0, 0],
+  ['PP GF', 'GOALS/GAME', t => f(t.pp), 0, 0, 0], ['SH GF', 'GOALS/GAME', t => f(t.sh), 0, 0, 0],
+  ['GF', 'GOALS/GAME', t => f(t.gf), 0, 'gf', 0], ['GA', 'GOALS/GAME', t => f(t.ga), 0, 'ga', 0],
+  ['GF in P1', 'FIRST PERIOD', t => f(t.s), 0, 's', 0], ['GA in P1', 'FIRST PERIOD', t => f(t.t), 0, 't', 0],
+  ['Avg scored 1P', 'FIRST PERIOD', t => f(t.u, 3), 0, 'u', 1], ['Avg allowed 1P', 'FIRST PERIOD', t => f(t.v, 3), 0, 'v', 1],
+  ['Away/Home GF 1P', 'FIRST PERIOD', t => f(t.vw, 3), 0, 'vw', 0], ['Away/Home GA 1P', 'FIRST PERIOD', t => f(t.vx, 3), 0, 'vx', 0],
+  ['# OV 1P', 'FIRST PERIOD', t => f(t.y), 0, 'y', 0], ['# UN 1P', 'FIRST PERIOD', t => f(t.z), 0, 'z', 0],
+  ['% 1P OVER', 'FIRST PERIOD', t => pct(t.aa), 0, 'aa', 1], ['% 1P UNDER', 'FIRST PERIOD', t => pct(t.ab), 0, 'ab', 0],
+  ['Streak SU', 'STREAKS', t => esc(t.su), 0, 0, 0], ['Streak O-U', 'STREAKS', t => esc(t.ou), 0, 0, 1],
+];
+const GCOLS = [['% Chance 1P Over', g => pct(g.pct), 'pct'], ['Proj Total 1st P', g => f(g.p1, 3), 'p1'], ['Game Proj Total', g => f(g.gt, 3), 'gt']];
+
+function scaler(vals) {
+  const xs = vals.filter(x => x != null);
+  if (xs.length < 2) return () => '';
+  const lo = Math.min(...xs), hi = Math.max(...xs), mid = (lo + hi) / 2;
+  return x => {
+    if (x == null || hi === lo) return '';
+    const c = x >= mid ? 'var(--good)' : 'var(--red)';
+    const k = Math.abs(x - mid) / ((hi - lo) / 2);
+    return `background:color-mix(in srgb,${c} ${Math.round(k * 28)}%,transparent)`;
+  };
+}
+
+function drawTable(games) {
+  const order = [...games];
+  if (state.sort === 'pct') order.sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
+  if (state.sort === 'p1') order.sort((a, b) => (b.p1 ?? -1) - (a.p1 ?? -1));
+  const teams = games.flatMap(g => [g.v, g.h]);
+  const sc = {};
+  COLS.forEach(c => { if (c[4]) sc[c[4]] = scaler(teams.map(t => t[c[4]])); });
+  GCOLS.forEach(c => { sc[c[2]] = scaler(games.map(g => g[c[2]])); });
+  const groups = [];
+  COLS.forEach(c => { const last = groups[groups.length - 1]; if (last && last[0] === c[1]) last[1].push(c); else groups.push([c[1], [c]]); });
+  const xc = c => c[5] ? '' : ' x';
+  let h = `<thead><tr class="grp"><th class="l" style="border-left:0"></th>${groups.map(([n, cs]) => `<th colspan="${cs.length}" class="${cs.every(c => !c[5]) ? 'x' : ''}" data-span="${cs.length}" data-ess="${cs.filter(c => c[5]).length}">${n}</th>`).join('')}<th colspan="4">PROJECTIONS</th></tr>`;
+  h += `<tr><th class="l">Game</th>${COLS.map((c, i) => `<th class="${xc(c).trim()}${i && COLS[i - 1][1] !== c[1] ? ' gs' : ''}">${c[0]}</th>`).join('')}${GCOLS.map(c => `<th>${c[0]}</th>`).join('')}<th>PLAY?</th></tr></thead><tbody>`;
+  for (const g of order) {
+    for (const [t, v] of [[g.v, true], [g.h, false]]) {
+      const warn = t.missing && t.missing.length ? `<span class="warn" title="Missing: ${esc(t.missing.join(', '))}">!</span>` : '';
+      h += `<tr class="${v ? 'v' : 'h'}"><td class="team" data-id="${g.id}" data-side="${v ? 'v' : 'h'}">${esc(t.n)}${v ? ' <small>@</small>' : ''}${warn}</td>`;
+      h += COLS.map((c, i) => `<td class="num${xc(c)}${i && COLS[i - 1][1] !== c[1] ? ' gs' : ''}" style="${c[4] ? sc[c[4]](t[c[4]]) : ''}">${c[2](t, g, v)}</td>`).join('');
+      if (v) {
+        h += GCOLS.map(c => `<td rowspan="2" class="num pc gs" style="${sc[c[2]](g[c[2]])}">${c[1](g)}</td>`).join('');
+        h += `<td rowspan="2" class="playcell">${isPlay(g) ? '<span class="pill">OVER 1.5</span>' : ''}</td>`;
+      }
+      h += '</tr>';
+    }
+  }
+  $('tbl').innerHTML = h + '</tbody>';
+  $('tbl').classList.toggle('essentials', state.cols === 'ess');
+  for (const th of $('tbl').querySelectorAll('tr.grp th[data-span]')) th.colSpan = state.cols === 'ess' ? Math.max(1, +th.dataset.ess) : +th.dataset.span;
+}
+
+function openTeam(id, side) {
+  const g = state.data.games.find(x => String(x.id) === id); if (!g) return;
+  const t = g[side], fm = t.form, r = t.roi;
+  $('dt').textContent = t.n;
+  const rec = a => a ? a.join('-') : '–';
+  const cells = [
+    ['Season record', `${f(t.w)}-${f(t.l)}-${f(t.ot)}`], ['GF / GA per game', `${f(t.gfa)} / ${f(t.gaa)}`],
+    [side === 'v' ? 'Road record (covers)' : 'Home record (covers)', fm ? rec(fm.ha) : '–'], ['Venue GF / GA', fm ? `${f(fm.hagf)} / ${f(fm.haga)}` : '–'],
+    ['Last 5 (W-L-OL-SL)', fm ? rec(fm.l5) : '–'], ['Last 5 GF / GA', fm ? `${f(fm.l5gf)} / ${f(fm.l5ga)}` : '–'],
+    ['PP% / PK%', fm ? `${f(fm.ppp, 1)} / ${f(fm.pkp, 1)}` : '–'], ['1P O-U-P', r ? `${f(t.y)}-${f(t.z)}-${r.push}` : '–'],
+    ['Overs units / ROI', r ? `${sgn(r.ou)} / ${(r.or * 100).toFixed(1)}%` : '–'], ['Unders units / ROI', r ? `${sgn(r.uu)} / ${(r.ur * 100).toFixed(1)}%` : '–'],
+    ['Streaks', `${esc(t.su || '–')} · ${esc(t.ou || '–')}`], ['1P goals for / against', `${f(t.s)} / ${f(t.t)}`],
+  ];
+  $('dbody').innerHTML = cells.map(([l, v]) => `<div><b class="num">${v}</b><span>${l}</span></div>`).join('') +
+    (t.missing && t.missing.length ? `<div class="wide">Missing for this date: ${esc(t.missing.join(', '))}</div>` : '');
+  $('dlg').showModal();
+}
+
+function toast(msg) { const el = $('toast'); el.textContent = msg; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 6000); }
+async function action(name, label) {
+  if (STATIC) { toast(`${label}: not connected in this prototype. Live fetchers are the next phase of the build.`); return; }
+  try {
+    const r = await fetch(`/api/actions/${name}`, {method: 'POST'});
+    const res = (await r.json()).results;
+    const ok = res.filter(x => x.ok).length;
+    toast(`Updated ${ok} of ${res.length} sources.` + res.filter(x => !x.ok).map(x => ` ${x.source}: ${x.message}.`).join(''));
+    load(state.date);
+  } catch (e) { toast(`${label} failed. Showing the data you already had.`); }
+}
+
+$('prev').onclick = () => load(addDays(state.date, -1));
+$('next').onclick = () => load(addDays(state.date, 1));
+$('today').onclick = () => load(todayIso());
+$('pick').onchange = e => e.target.value && load(e.target.value);
+$('thr').oninput = e => { state.thr = +e.target.value / 100; render(); };
+$('sort').onchange = e => { state.sort = e.target.value; render(); };
+$('cols').onchange = e => { state.cols = e.target.value; render(); };
+$('odds').onclick = () => action('refresh-odds', 'Refresh Odds');
+$('update').onclick = () => action('daily-update', 'Daily Update');
+$('dclose').onclick = () => $('dlg').close();
+$('tbl').onclick = e => { const td = e.target.closest('td.team'); if (td) openTeam(td.dataset.id, td.dataset.side); };
+document.addEventListener('keydown', e => { if (e.target.matches('input,select')) return; if (e.key === 'ArrowLeft') $('prev').click(); if (e.key === 'ArrowRight') $('next').click(); });
+
+if (matchMedia('(max-width:600px)').matches) { state.cols = 'ess'; $('cols').value = 'ess'; }
+if (STATIC) {
+  $('mode').textContent = `Prototype on the workbook's data: season stats as of ${nice(EMB.today)}, team form and game odds for that day only, 1st-period odds from ${nice(EMB.p1date)}. "Today" is ${nice(EMB.today)}.`;
+}
+const start = (location.hash.match(/^#d(\d{4}-\d\d-\d\d)$/) || [])[1];
+load(start || todayIso());
+}
+</script>
+</body>
+</html>
