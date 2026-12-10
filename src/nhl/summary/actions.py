@@ -94,4 +94,4 @@ def daily_update(session: Session) -> list[StepResult]:
 
 
 def refresh_odds(session: Session) -> list[StepResult]:
-    return _run(session, ["Odds"])
+    return _run(session, ["Odds", "Plays"])

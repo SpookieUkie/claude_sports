@@ -8,7 +8,7 @@ Endpoints verified on 2026-12-09 (see ADR-002/003):
 
 from __future__ import annotations
 
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
@@ -102,7 +102,7 @@ def fetch_schedule(session: Session, start: date, days: int = 7, get: GetJson = 
             for g in day.get("games", []):
                 if g.get("gameType") not in (2, 3):
                     continue
-                kick = datetime.fromisoformat(g["startTimeUTC"].replace("Z", "+00:00")).astimezone(ET)
+                kick = datetime.fromisoformat(g["startTimeUTC"]).astimezone(ET)
                 v = resolve(session, "nhl_abbrev", g["awayTeam"].get("abbrev")) or resolve(
                     session, "schedule", _team_name(g["awayTeam"]))
                 h = resolve(session, "nhl_abbrev", g["homeTeam"].get("abbrev")) or resolve(
@@ -120,4 +120,4 @@ def fetch_schedule(session: Session, start: date, days: int = 7, get: GetJson = 
 
 
 def utc_to_et_date(iso_utc: str) -> date:
-    return datetime.fromisoformat(iso_utc.replace("Z", "+00:00")).astimezone(timezone.utc).astimezone(ET).date()
+    return datetime.fromisoformat(iso_utc).astimezone(UTC).astimezone(ET).date()

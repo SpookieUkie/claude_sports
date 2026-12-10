@@ -27,4 +27,5 @@ def test_one_fails(session, monkeypatch):
 def test_refresh_odds_only(session, monkeypatch):
     monkeypatch.setattr(actions, "FETCHERS", {k: _ok for k in actions.FETCHERS})
     res = actions.refresh_odds(session)
-    assert [r.source for r in res] == ["Odds"] and res[0].ok
+    # odds, then plays so a new signal captures its price
+    assert [r.source for r in res] == ["Odds", "Plays"] and all(r.ok for r in res)

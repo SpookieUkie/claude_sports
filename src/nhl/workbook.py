@@ -11,7 +11,6 @@ from nhl.stats.goals_by_period_import import import_goals_by_period
 from nhl.stats.ou_import import import_ou_records
 from nhl.teams.seed import seed_teams
 
-
 WORKBOOK_SEASON = "20242025"
 
 

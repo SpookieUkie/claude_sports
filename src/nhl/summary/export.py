@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session
 
 from nhl.config import current_season_id
 from nhl.models.ou_record import OuRecord
-from nhl.stats.ou_compute import season_label
 from nhl.models.team_form import TeamForm
+from nhl.stats.ou_compute import season_label
 from nhl.summary.service import Summary, TeamView, build_summary
 
 

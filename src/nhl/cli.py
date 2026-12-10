@@ -63,7 +63,7 @@ def cmd_import_workbook(args) -> int:
     """Load every tab of the workbook (seed + all importers)."""
     from nhl.workbook import import_all
 
-    s, settings = _session()
+    s, _settings = _session()
     for line in import_all(s):
         print(line)
     return 0
@@ -81,6 +81,45 @@ def cmd_schedule_show(args) -> int:
     for g in games:
         t = g.start_time.strftime("%H:%M") if g.start_time else "--:--"
         print(f"{t}  {g.visitor.full_name:<24}@ {g.home.full_name}")
+    return 0
+
+
+def _print_steps(results) -> int:
+    for r in results:
+        print(f"{'OK ' if r.ok else 'ERR'}  {r.source:<16}{r.message}")
+    return 0 if all(r.ok for r in results) else 2
+
+
+def cmd_update(args) -> int:
+    """Daily Update: run every live source (or the ones named with --only)."""
+    from nhl.summary.actions import FETCHERS, _run, daily_update
+
+    s, _ = _session()
+    if args.only:
+        unknown = [n for n in args.only if n not in FETCHERS]
+        if unknown:
+            print(f"Unknown source(s): {', '.join(unknown)}. Choose from: {', '.join(FETCHERS)}", file=sys.stderr)
+            return 1
+        return _print_steps(_run(s, args.only))
+    return _print_steps(daily_update(s))
+
+
+def cmd_odds_refresh(args) -> int:
+    from nhl.summary.actions import refresh_odds
+
+    s, _ = _session()
+    return _print_steps(refresh_odds(s))
+
+
+def cmd_plays_list(args) -> int:
+    from nhl.plays.service import totals
+    from nhl.web.tabs import plays_rows
+
+    s, _ = _session()
+    for r in plays_rows(s):
+        units = "" if r["units"] is None else f"{r['units']:+.2f}u"
+        print(f"{r['date']}  {r['matchup']:<34}{r['pct']:>6.1%}  {r['status']:<8}{units}")
+    print(totals(s))
     return 0
 
 
@@ -114,6 +153,14 @@ def build_parser() -> argparse.ArgumentParser:
     show = sched.add_parser("show")
     show.add_argument("date")
     show.set_defaults(func=cmd_schedule_show)
+
+    upd = sub.add_parser("update", help="Daily Update: fetch every live source")
+    upd.add_argument("--only", nargs="+", help="run only these sources, e.g. --only Schedule Odds")
+    upd.set_defaults(func=cmd_update)
+    odds = sub.add_parser("odds").add_subparsers(dest="sub")
+    odds.add_parser("refresh", help="Refresh Odds: game and 1st period lines").set_defaults(func=cmd_odds_refresh)
+    plays = sub.add_parser("plays").add_subparsers(dest="sub")
+    plays.add_parser("list").set_defaults(func=cmd_plays_list)
 
     serve = sub.add_parser("serve")
     serve.add_argument("--host", default="127.0.0.1")

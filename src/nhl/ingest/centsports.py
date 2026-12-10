@@ -27,7 +27,7 @@ def parse_page(html: str) -> dict[date, list[ParsedLine]]:
         if t is None or not t.get("datetime"):
             continue
         d = utc_to_et_date(t["datetime"])
-        kick = datetime.fromisoformat(t["datetime"].replace("Z", "+00:00")).astimezone(ET)
+        kick = datetime.fromisoformat(t["datetime"]).astimezone(ET)
         start_text = kick.strftime("%-I:%M %p ET")
         body = table.find("tbody") or table
         for tr in body.find_all("tr", recursive=False):
