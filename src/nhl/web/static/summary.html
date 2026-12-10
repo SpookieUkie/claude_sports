@@ -88,6 +88,30 @@ dialog::backdrop{background:rgba(10,20,32,.45)}
 footer{color:var(--mute);font-size:13px}
 details summary{cursor:pointer;font-weight:600;color:var(--ink)}
 details li{margin:4px 0}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--rule);scrollbar-width:thin}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mute);white-space:nowrap;padding:0 12px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.tabs button:hover{color:var(--ink)}
+.tctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tctl input[type=search]{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:14em}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:42px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#ttbl th.sortable{cursor:pointer}#ttbl th.sortable:hover{color:var(--ink)}#ttbl th .ar{font-size:11px}
+#ttbl td input,#ttbl td select{font:13px Inter,sans-serif;min-height:30px;padding:0 6px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:6.5em;text-align:right}
+#ttbl td input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+#ttbl td input.t{width:14em;text-align:left}#ttbl td select{text-align:left;width:auto}
+#ttbl tr.click{cursor:pointer}#ttbl tr.click:hover td{background:var(--soft)}
+#ttbl tr.off td{opacity:.5}
+.st-won{color:var(--good);font-weight:600}.st-lost{color:var(--red);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:12px;margin:12px 0}
+.curve{width:100%;height:120px;display:block;margin-top:6px}
+.addrow{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:12px;padding:12px;border:1px dashed var(--rule);border-radius:8px}
+.addrow label{display:grid;font-size:13px;color:var(--mute);gap:2px}
+.addrow input,.addrow select{font:15px Inter,sans-serif;min-height:40px;padding:0 8px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--rule);border-radius:99px;padding:2px 4px 2px 10px;font-size:13px}
+.chip button{min-height:28px;width:28px;padding:0;border:0;background:none;font-size:14px}
+[hidden]{display:none!important}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}}
 @media(max-width:600px){.slate{display:block}.slate .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-bottom:8px}.slate .track{grid-column:1/-1;grid-row:2;height:18px}.slate .pv.p1,.slate .axrow{display:none}.brand{font-size:24px}}
 @media(prefers-reduced-motion:no-preference){.fill{transition:width .4s ease,background .2s}}
@@ -105,12 +129,22 @@ details li{margin:4px 0}
     <button class="primary" id="update">Daily Update</button>
   </div>
 </header>
+<nav class="band" style="padding-top:0;padding-bottom:0" aria-label="Tabs"><div class="wrap tabs" id="tabs" role="tablist">
+  <button role="tab" data-tab="summary" aria-selected="true">Summary</button>
+  <button role="tab" data-tab="matchups">NHL Matchups</button>
+  <button role="tab" data-tab="goals">Goals by Period</button>
+  <button role="tab" data-tab="ou">1st Period O/U</button>
+  <button role="tab" data-tab="odds">Odds</button>
+  <button role="tab" data-tab="schedule">Schedule</button>
+  <button role="tab" data-tab="teams">Teams</button>
+  <button role="tab" data-tab="plays">Plays &amp; P/L</button>
+</div></nav>
 <div class="band" style="padding-top:0"><div class="wrap">
   <div class="fresh" id="fresh"></div>
   <p class="note" id="mode"></p>
 </div></div>
 
-<main>
+<main id="view-summary">
 <section class="band" style="padding-top:4px"><div class="wrap hero">
   <div>
     <h1 id="finding">Loading the slate…</h1>
@@ -152,7 +186,19 @@ details li{margin:4px 0}
   </details>
 </div></section>
 </main>
-<footer class="band"><div class="wrap" id="foot">Data: nhl.com stats, evanalytics, covers.com, centsports.</div></footer>
+<main id="view-tab" hidden>
+<section class="band" style="padding-top:4px"><div class="wrap">
+  <div class="tbar">
+    <h2 id="ttitle"></h2>
+    <div class="tctl" id="tctl"></div>
+  </div>
+  <p class="sub" id="tsub" style="margin-top:8px"></p>
+  <div id="textra"></div>
+  <div class="scroll"><table id="ttbl"></table></div>
+  <div id="tafter"></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap" id="foot">Data: nhl.com stats and game lines, covers.com, centsports.com. Your edits on Teams, Schedule and Plays are saved.</div></footer>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dlg"><div class="dh"><h3 id="dt"></h3><button id="dclose" aria-label="Close">✕</button></div><div class="db" id="dbody"></div></dialog>
 
@@ -194,6 +240,7 @@ async function load(dateStr) {
     }
   }
   render();
+  if (typeof T !== 'undefined' && T.key !== 'summary') loadTab();
 }
 
 const isPlay = g => g.pct != null && g.pct > state.thr;
@@ -321,7 +368,7 @@ function openTeam(id, side) {
 
 function toast(msg) { const el = $('toast'); el.textContent = msg; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 6000); }
 async function action(name, label) {
-  if (STATIC) { toast(`${label}: not connected in this prototype. Live fetchers are the next phase of the build.`); return; }
+  if (STATIC) { toast(`${label} runs the live fetchers (nhl.com, covers.com, centsports.com) when the app runs on your computer. This page is a snapshot.`); return; }
   try {
     const r = await fetch(`/api/actions/${name}`, {method: 'POST'});
     const res = (await r.json()).results;
@@ -348,8 +395,242 @@ if (matchMedia('(max-width:600px)').matches) { state.cols = 'ess'; $('cols').val
 if (STATIC) {
   $('mode').textContent = `Prototype on the workbook's data: season stats as of ${nice(EMB.today)}, team form and game odds for that day only, 1st-period odds from ${nice(EMB.p1date)}. "Today" is ${nice(EMB.today)}.`;
 }
+// ---------------------------------------------------------------- other workbook tabs (FEAT-009)
+const T = {key: 'summary', split: 'all', market: 'game', snapshot: null, q: '', sortK: null, sortD: 1, data: null};
+const LS = 'nhl-sheet-edits-v1';
+const local = (() => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } })();
+const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(local)); } catch (e) {} };
+const monday = s => { const d = parse(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); };
+const payout = (price, stake) => { const p = price == null || price === '' ? -110 : +price; return stake * (p > 0 ? p / 100 : 100 / Math.abs(p)); };
+
+function staticTab(key) {
+  const tb = EMB.tabs || {};
+  const k = key === 'goals' || key === 'ou' ? `${key}|${T.split}` : key === 'odds' ? `odds|${state.date}|${T.market}`
+    : key === 'schedule' ? `schedule|${monday(state.date)}` : key;
+  let d = tb[k] ? JSON.parse(JSON.stringify(tb[k])) : null;
+  if (!d && key === 'odds') d = {key, title: 'Odds', market: T.market, history: [], columns: tb[`odds|${EMB.today}|game`].columns, rows: [],
+    sub: `No ${T.market === 'game' ? 'full game' : '1st period'} odds stored for ${state.date}. The workbook holds game odds for ${EMB.today} and 1st-period odds for ${EMB.p1date}.`};
+  if (!d && key === 'schedule') d = {...JSON.parse(JSON.stringify(tb[`schedule|${monday(EMB.today)}`])), rows: [], sub: `No games stored for the week of ${monday(state.date)}.`};
+  // apply edits saved in this browser
+  const ed = (local.edits || {})[key] || {};
+  for (const r of d.rows) Object.assign(r, ed[r.id] || {});
+  if (key === 'teams') for (const r of d.rows) {
+    r.aliases = r.aliases.filter(a => !((local.rmAliases || {})[r.id] || []).includes(a)).concat((local.aliases || {})[r.id] || []);
+    r.na = r.aliases.length;
+  }
+  if (key === 'schedule') {
+    const end = iso(new Date(parse(monday(state.date)).getTime() + 6 * 864e5));
+    d.rows = d.rows.filter(r => !(local.delGames || []).includes(r.id))
+      .concat((local.games || []).filter(g => g.date >= monday(state.date) && g.date <= end)).sort((a, b) => a.date.localeCompare(b.date));
+    d.sub = `Week of ${monday(state.date)}: ${d.rows.length} games. Scores are visitor-home.`;
+  }
+  if (key === 'plays') {
+    let run = 0; d.curve = [];
+    for (const r of d.rows) r.units = r.status === 'pending' ? null : r.status === 'won' ? +payout(r.price, +r.stake).toFixed(2) : r.status === 'lost' ? -r.stake : 0;
+    const taken = d.rows.filter(r => r.taken), done = taken.filter(r => r.status !== 'pending');
+    [...d.rows].reverse().forEach(r => { if (r.taken && r.units != null) { run += r.units; d.curve.push({date: r.date, units: +run.toFixed(2)}); } });
+    d.totals = {plays: taken.length, settled: done.length, won: done.filter(r => r.status === 'won').length, lost: done.filter(r => r.status === 'lost').length,
+      units: +done.reduce((a, r) => a + (r.units || 0), 0).toFixed(2)};
+  }
+  return d;
+}
+
+async function loadTab() {
+  const key = T.key;
+  if (key === 'summary') return;
+  $('ttitle').textContent = 'Loading…';
+  if (STATIC) { T.data = staticTab(key); return renderTab(); }
+  const qs = new URLSearchParams({date: state.date, split: T.split, market: T.market});
+  if (T.snapshot && key === 'odds') qs.set('snapshot', T.snapshot);
+  try {
+    const r = await fetch(`/api/tabs/${key}?${qs}`);
+    if (!r.ok) throw new Error(r.status);
+    T.data = await r.json();
+  } catch (e) { $('ttitle').textContent = "Couldn't load this tab."; $('tsub').textContent = 'Check the server is running, then try again.'; return; }
+  if (key === T.key) renderTab();
+}
+
+function showTab(key) {
+  T.key = key; T.sortK = null; T.q = ''; T.snapshot = null;
+  for (const b of $('tabs').querySelectorAll('button')) b.setAttribute('aria-selected', b.dataset.tab === key);
+  $('view-summary').hidden = key !== 'summary';
+  $('view-tab').hidden = key === 'summary';
+  history.replaceState(null, '', key === 'summary' ? location.pathname : `#${key}`);
+  loadTab();
+}
+
+const fmtT = (v, t) => v == null || v === '' ? '' : t === 'pct' ? pct(v) : t === 'num1' ? (+v).toFixed(1) : t === 'num2' ? (+v).toFixed(2)
+  : t === 'num3' ? (+v).toFixed(3) : t === 'odds' ? sgn(v) : t === 'bool' ? (v ? '✓' : '') : esc(v);
+
+function seg(name, opts, cur) {
+  return `<span class="seg" role="group" aria-label="${name}">${opts.map(([v, l]) => `<button data-seg="${name}" data-v="${v}" aria-pressed="${v === cur}">${l}</button>`).join('')}</span>`;
+}
+
+function renderTab() {
+  const d = T.data, key = T.key;
+  $('ttitle').textContent = d.title;
+  $('tsub').textContent = d.sub || '';
+  let ctl = '';
+  if (key === 'goals' || key === 'ou') ctl += seg('split', [['all', 'All'], ['home', 'Home'], ['road', 'Road']], T.split);
+  if (key === 'odds') {
+    ctl += seg('market', [['game', 'Full game'], ['p1', '1st period']], T.market);
+    if (d.history && d.history.length > 1) ctl += `<select id="snap" aria-label="Capture">${d.history.map(h => `<option value="${h.id}" ${h.id === d.snapshot ? 'selected' : ''}>${esc(h.at.replace('T', ' '))} (${h.n})</option>`).join('')}</select>`;
+  }
+  if (!['plays'].includes(key)) ctl += `<input type="search" id="tq" placeholder="Filter teams" value="${esc(T.q)}" aria-label="Filter">`;
+  $('tctl').innerHTML = ctl;
+  // extras
+  let extra = '', after = '';
+  if (key === 'plays') {
+    const t = d.totals;
+    extra = `<div class="kpis"><div class="fig"><div class="v num ${t.units < 0 ? 'red' : ''}">${t.units > 0 ? '+' : ''}${t.units.toFixed(2)}u</div><div class="l">Total unit profit/loss</div></div>
+      <div class="fig"><div class="v num">${t.won}-${t.lost}</div><div class="l">won-lost (${t.settled} of ${t.plays} settled)</div></div>
+      <div class="fig"><div class="v num">${t.settled ? pct(t.won / t.settled) : '–'}</div><div class="l">hit rate</div></div>
+      <div class="fig"><div class="v num">${t.settled ? pct(t.units / Math.max(1, d.rows.filter(r => r.taken && r.status !== 'pending').reduce((a, r) => a + +r.stake, 0))) : '–'}</div><div class="l">ROI on stakes</div></div></div>` + curve(d.curve);
+  }
+  if (key === 'schedule') {
+    after = `<form class="addrow" id="addgame"><b style="width:100%">Add a game</b>
+      <label>Date<input type="date" name="date" value="${esc(state.date)}" required></label>
+      <label>Time (ET)<input type="time" name="time"></label>
+      <label>Visitor<select name="visitor" required>${(d.teams || []).map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
+      <label>Home<select name="home" required>${(d.teams || []).map((t, i) => `<option ${i === 1 ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+      <button class="primary">Add game</button></form>
+      <p class="note">Games from nhl.com arrive with Daily Update. Add one by hand if the feed misses it; click a game to remove it.</p>`;
+  }
+  if (key === 'teams') after = '<p class="note">Click a team to see and edit every spelling the sites use for it.</p>';
+  $('textra').innerHTML = extra;
+  $('tafter').innerHTML = after;
+  drawTabTable();
+}
+
+function curve(pts) {
+  if (!pts || pts.length < 2) return '<p class="note">The running P/L chart appears once two plays are settled.</p>';
+  const W = 600, H = 120, ys = pts.map(p => p.units), lo = Math.min(0, ...ys), hi = Math.max(0, ...ys), sp = hi - lo || 1;
+  const x = i => i / (pts.length - 1) * (W - 8) + 4, y = v => H - 14 - (v - lo) / sp * (H - 28);
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.units).toFixed(1)}`).join('');
+  const last = pts[pts.length - 1];
+  return `<svg class="curve" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Running units, ending at ${last.units}">
+    <line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--rule)" stroke-width="1"/>
+    <path d="${path}" fill="none" stroke="${last.units < 0 ? 'var(--red)' : 'var(--good)'}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+    <text x="4" y="${H - 2}" font-size="11" fill="var(--mute)">${esc(pts[0].date)}</text><text x="${W - 4}" y="${H - 2}" font-size="11" text-anchor="end" fill="var(--mute)">${esc(last.date)} · ${last.units > 0 ? '+' : ''}${last.units}u</text></svg>`;
+}
+
+function drawTabTable() {
+  const d = T.data, cols = d.columns, key = T.key;
+  let rows = d.rows;
+  if (T.q) { const q = T.q.toLowerCase(); rows = rows.filter(r => cols.some(c => c.t === 'text' && String(r[c.k] ?? '').toLowerCase().includes(q))); }
+  if (T.sortK) {
+    const k = T.sortK;
+    rows = [...rows].sort((a, b) => { const x = a[k], y = b[k]; if (x == null || x === '') return 1; if (y == null || y === '') return -1;
+      return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * T.sortD; });
+  }
+  if (!d.rows.length) { $('ttbl').innerHTML = `<tbody><tr><td class="empty">${key === 'plays' ? 'No plays yet. Plays are recorded when Daily Update finds an OVER 1.5 signal.' : 'Nothing stored for this view yet. Run Daily Update.'}</td></tr></tbody>`; return; }
+  const sc = {};
+  cols.forEach(c => { if (c.scale) { const s = scaler(d.rows.map(r => r[c.k] == null ? null : c.scale * r[c.k])); sc[c.k] = v => v == null ? '' : s(c.scale * v); } });
+  const groups = [];
+  cols.forEach(c => { const g = c.g || ''; const last = groups[groups.length - 1]; if (last && last[0] === g) last[1]++; else groups.push([g, 1]); });
+  let h = '<thead>';
+  if (groups.some(g => g[0])) h += `<tr class="grp">${groups.map(([g, n]) => `<th colspan="${n}" style="${g ? '' : 'border-left:0'}">${esc(g)}</th>`).join('')}</tr>`;
+  h += `<tr>${cols.map(c => `<th class="sortable ${c.t === 'text' || c.t === 'date' ? 'l' : ''}" data-k="${c.k}" aria-sort="${T.sortK === c.k ? (T.sortD > 0 ? 'ascending' : 'descending') : 'none'}">${esc(c.l)} <span class="ar">${T.sortK === c.k ? (T.sortD > 0 ? '▲' : '▼') : ''}</span></th>`).join('')}</tr></thead><tbody>`;
+  const clickable = key === 'teams' || key === 'schedule';
+  for (const r of rows) {
+    h += `<tr data-id="${r.id}" class="${clickable ? 'click' : ''} ${key === 'plays' && !r.taken ? 'off' : ''}">`;
+    h += cols.map(c => {
+      const v = r[c.k], cls = `${c.t === 'text' || c.t === 'date' ? 'l' : 'num'}${c.k === 'team' ? ' tm' : ''}${c.k === 'status' ? ' st-' + v : ''}`;
+      let inner = fmtT(v, c.t);
+      if (c.e === 'bool') inner = `<input type="checkbox" data-f="${c.k}" ${v ? 'checked' : ''} aria-label="${esc(c.l)}">`;
+      else if (c.e === 'select') inner = `<select data-f="${c.k}" aria-label="${esc(c.l)}">${(c.opts.includes(v) || v == null ? c.opts : [v, ...c.opts]).map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+      else if (c.e) inner = `<input data-f="${c.k}" class="${c.e === 'text' ? 't' : ''}" value="${esc(v ?? '')}" inputmode="${c.e === 'text' ? 'text' : 'decimal'}" aria-label="${esc(c.l)}" placeholder="${c.k === 'price' ? '-110' : ''}">`;
+      return `<td class="${cls}" style="${sc[c.k] ? sc[c.k](v) : ''}">${inner}</td>`;
+    }).join('') + '</tr>';
+  }
+  $('ttbl').innerHTML = h + '</tbody>';
+}
+
+async function saveEdit(id, field, value) {
+  const key = T.key;
+  if (STATIC) {
+    local.edits = local.edits || {}; local.edits[key] = local.edits[key] || {};
+    if (key === 'plays' && field === 'price' && value !== '' && Math.abs(+value) < 100) return toast('American odds are -100 or lower, or +100 or higher.');
+    local.edits[key][id] = {...(local.edits[key][id] || {}), [field]: field === 'taken' ? !!value : ['price', 'stake'].includes(field) ? (value === '' ? null : +value) : value};
+    saveLocal(); toast('Saved in this browser.'); T.data = staticTab(key); return renderTab();
+  }
+  const r = await fetch(`/api/tabs/${key}/${id}`, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({field, value})});
+  if (!r.ok) { toast((await r.json()).detail || 'Not saved.'); return loadTab(); }
+  toast('Saved.'); loadTab();
+}
+
+function openTeamEditor(id) {
+  const t = T.data.rows.find(r => String(r.id) === String(id)); if (!t) return;
+  $('dt').textContent = t.team;
+  const sources = [...new Set(T.data.rows.flatMap(r => r.aliases.map(a => a.split(': ')[0])))].sort();
+  $('dbody').innerHTML = `<div class="chips">${t.aliases.map(a => `<span class="chip">${esc(a)}<button data-rm="${esc(a)}" aria-label="Remove ${esc(a)}">✕</button></span>`).join('')}</div>
+    <form class="addrow" id="addalias" style="grid-column:1/-1"><label>Site<select name="source">${sources.map(s => `<option>${esc(s)}</option>`).join('')}</select></label>
+    <label>Spelling<input name="alias" required placeholder="e.g. Utah Mammoth"></label><button class="primary">Add alias</button></form>`;
+  $('dbody').onclick = async e => {
+    const b = e.target.closest('button[data-rm]'); if (!b) return;
+    const [source, ...rest] = b.dataset.rm.split(': '); const alias = rest.join(': ');
+    if (STATIC) { local.rmAliases = local.rmAliases || {}; (local.rmAliases[id] = local.rmAliases[id] || []).push(b.dataset.rm);
+      if (local.aliases && local.aliases[id]) local.aliases[id] = local.aliases[id].filter(a => a !== b.dataset.rm); saveLocal(); T.data = staticTab('teams'); }
+    else { await fetch(`/api/teams/${id}/aliases?${new URLSearchParams({source, alias})}`, {method: 'DELETE'}); await loadTab(); }
+    renderTab(); openTeamEditor(id);
+  };
+  $('addalias').onsubmit = async e => {
+    e.preventDefault(); const fd = new FormData(e.target); const source = fd.get('source'), alias = fd.get('alias').trim();
+    if (STATIC) { local.aliases = local.aliases || {}; (local.aliases[id] = local.aliases[id] || []).push(`${source}: ${alias}`); saveLocal(); T.data = staticTab('teams'); }
+    else { const r = await fetch(`/api/teams/${id}/aliases`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({source, alias})});
+      if (!r.ok) return toast((await r.json()).detail || 'Not saved.'); await loadTab(); }
+    toast(`Added ${alias} for ${source}.`); renderTab(); openTeamEditor(id);
+  };
+  if (!$('dlg').open) $('dlg').showModal();
+}
+
+async function removeGame(id) {
+  const g = T.data.rows.find(r => String(r.id) === String(id)); if (!g) return;
+  $('dt').textContent = `${g.v} @ ${g.h}`;
+  $('dbody').innerHTML = `<div><b>${esc(nice(g.date))}</b><span>${esc(g.time || 'time not set')} · ${esc(g.src)}</span></div>
+    <div><b>${esc(g.p1 || '–')}</b><span>1st-period score</span></div><div><b>${esc(g.res || '–')}</b><span>final score</span></div>
+    <div style="grid-column:1/-1;border:0"><button id="delgame">Remove this game</button></div>`;
+  $('delgame').onclick = async () => {
+    if (STATIC) { local.games = (local.games || []).filter(x => x.id !== g.id); local.delGames = [...(local.delGames || []), g.id]; saveLocal(); }
+    else { const r = await fetch(`/api/games/${id}`, {method: 'DELETE'}); if (!r.ok) { $('dlg').close(); return toast((await r.json()).detail); } }
+    $('dlg').close(); toast('Game removed.'); STATIC ? (T.data = staticTab('schedule'), renderTab()) : loadTab(); load(state.date);
+  };
+  $('dlg').showModal();
+}
+
+$('tabs').onclick = e => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); };
+$('tctl').onclick = e => { const b = e.target.closest('button[data-seg]'); if (!b) return; T[b.dataset.seg] = b.dataset.v; T.snapshot = null; loadTab(); };
+$('tctl').oninput = e => { if (e.target.id === 'tq') { T.q = e.target.value; drawTabTable(); } };
+$('tctl').onchange = e => { if (e.target.id === 'snap') { T.snapshot = +e.target.value; loadTab(); } };
+$('ttbl').onclick = e => {
+  const th = e.target.closest('th.sortable');
+  if (th) { T.sortD = T.sortK === th.dataset.k ? -T.sortD : (T.data.columns.find(c => c.k === th.dataset.k).t === 'text' ? 1 : -1); T.sortK = th.dataset.k; return drawTabTable(); }
+  if (e.target.closest('input,select')) return;
+  const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+  if (T.key === 'teams') openTeamEditor(tr.dataset.id);
+  if (T.key === 'schedule') removeGame(tr.dataset.id);
+};
+$('ttbl').onchange = e => {
+  const el = e.target.closest('[data-f]'); if (!el) return;
+  saveEdit(el.closest('tr').dataset.id, el.dataset.f, el.type === 'checkbox' ? el.checked : el.value);
+};
+$('tafter').onsubmit = async e => {
+  if (e.target.id !== 'addgame') return;
+  e.preventDefault(); const body = Object.fromEntries(new FormData(e.target));
+  if (body.visitor === body.home) return toast('Pick two different teams.');
+  if (STATIC) {
+    local.games = [...(local.games || []), {id: 'L' + Date.now(), date: body.date, time: body.time, v: body.visitor, h: body.home, p1: '', res: '', play: false, src: 'manual (this browser)'}];
+    saveLocal(); toast('Game added in this browser.'); T.data = staticTab('schedule'); return renderTab();
+  }
+  const r = await fetch('/api/games', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) return toast((await r.json()).detail || 'Not added.');
+  toast('Game added.'); state.date = body.date; load(body.date);
+};
+
 const start = (location.hash.match(/^#d(\d{4}-\d\d-\d\d)$/) || [])[1];
 load(start || todayIso());
+const tabHash = location.hash.slice(1);
+if ($('tabs').querySelector(`[data-tab="${tabHash}"]`)) showTab(tabHash);
 }
 </script>
 </body>
