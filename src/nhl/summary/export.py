@@ -7,7 +7,9 @@ from datetime import date, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from nhl.config import current_season_id
 from nhl.models.ou_record import OuRecord
+from nhl.stats.ou_compute import season_label
 from nhl.models.team_form import TeamForm
 from nhl.summary.service import Summary, TeamView, build_summary
 
@@ -19,7 +21,8 @@ def _r(x, n=3):
 def _team(session: Session, d: date, tv: TeamView) -> dict:
     i, r, o = tv.row.inputs, tv.row, tv.odds
     form = session.get(TeamForm, (d, tv.team_id))
-    ou = session.scalar(select(OuRecord).where(OuRecord.split == "all", OuRecord.team_id == tv.team_id))
+    ou = session.scalar(select(OuRecord).where(OuRecord.split == "all", OuRecord.team_id == tv.team_id,
+                                               OuRecord.season == season_label(current_season_id(d))))
     out = {
         "n": tv.name, "a": tv.abbrev,
         "gp": i.gp, "w": i.w, "l": i.l, "ot": i.ot, "gfa": i.gfa, "gaa": i.gaa,
@@ -38,7 +41,8 @@ def _team(session: Session, d: date, tv: TeamView) -> dict:
         }
     if ou:
         out["roi"] = {"ou": _r(ou.over_units, 2), "uu": _r(ou.under_units, 2),
-                      "or": _r(ou.over_roi, 4), "ur": _r(ou.under_roi, 4), "push": ou.pushes}
+                      "or": _r(ou.over_roi, 4), "ur": _r(ou.under_roi, 4), "push": ou.pushes,
+                      "src": ou.source_url}
     return out
 
 

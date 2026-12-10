@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from nhl.calc.summary import GameRow, TeamInputs, TeamRow, game_metrics, team_metrics
-from nhl.config import load_settings
+from nhl.config import current_season_id, load_settings
 from nhl.form.query import form_for
 from nhl.models.game import Game
 from nhl.models.ou_record import OuRecord
@@ -18,6 +18,7 @@ from nhl.models.team import Team
 from nhl.models.team_form import TeamForm
 from nhl.odds.query import MarketStatus, TeamOdds, market_status, odds_for_game
 from nhl.schedule.query import games_on
+from nhl.stats.ou_compute import season_label
 
 
 @dataclass
@@ -65,7 +66,8 @@ def _team_view(session: Session, season_id: str, d: date, game: Game, team: Team
     missing = []
     allstats = session.get(TeamPeriodStats, (season_id, "all", team.id))
     venue = session.get(TeamPeriodStats, (season_id, "road" if side == "visitor" else "home", team.id))
-    ou = session.scalar(select(OuRecord).where(OuRecord.split == "all", OuRecord.team_id == team.id))
+    ou = session.scalar(select(OuRecord).where(OuRecord.split == "all", OuRecord.team_id == team.id,
+                                               OuRecord.season == season_label(season_id)))
     form: TeamForm | None = form_for(session, d, team.id)
     if allstats is None:
         missing.append("goals by period")
@@ -96,7 +98,8 @@ def freshness(session: Session, season_id: str, d: date, stale_hours: float) -> 
         SourceFreshness("Schedule", session.scalar(select(func.max(Game.updated_at)))),
         SourceFreshness("Goals by period", session.scalar(
             select(func.max(TeamPeriodStats.fetched_at)).where(TeamPeriodStats.season_id == season_id))),
-        SourceFreshness("1P over/under", session.scalar(select(func.max(OuRecord.fetched_at)))),
+        SourceFreshness("1P over/under", session.scalar(select(func.max(OuRecord.fetched_at)).where(
+            OuRecord.season == season_label(season_id)))),
         SourceFreshness("Form", session.scalar(select(func.max(TeamForm.fetched_at)).where(TeamForm.form_date == d))),
         SourceFreshness("Odds", by_market["game"].fetched_at, by_market["game"].stale),
         SourceFreshness("1P odds", by_market["p1"].fetched_at, by_market["p1"].stale),
@@ -107,7 +110,7 @@ def freshness(session: Session, season_id: str, d: date, stale_hours: float) -> 
 def build_summary(session: Session, d: date, season_id: str | None = None,
                   threshold: float | None = None) -> Summary:
     settings = load_settings()
-    season_id = season_id or settings.season_id
+    season_id = season_id or current_season_id(d)
     threshold = settings.play_threshold if threshold is None else threshold
     games = []
     for g in games_on(session, d):

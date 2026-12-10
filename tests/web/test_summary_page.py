@@ -41,6 +41,12 @@ def test_empty_state(client):
     assert client.get("/api/summary", params={"date": "nope"}).status_code == 400
 
 
-def test_actions_report_not_connected(client):
+def test_actions_report_failures(client, monkeypatch):
+    from nhl.summary import actions
+
+    def boom(s):
+        raise RuntimeError("offline")
+
+    monkeypatch.setattr(actions, "FETCHERS", {k: boom for k in actions.FETCHERS})
     res = client.post("/api/actions/refresh-odds").json()["results"]
-    assert res[0]["source"] == "Odds" and not res[0]["ok"]
+    assert res[0]["source"] == "Odds" and not res[0]["ok"] and res[0]["message"] == "offline"

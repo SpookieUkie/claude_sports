@@ -64,7 +64,7 @@ def cmd_import_workbook(args) -> int:
     from nhl.workbook import import_all
 
     s, settings = _session()
-    for line in import_all(s, settings.season_id):
+    for line in import_all(s):
         print(line)
     return 0
 

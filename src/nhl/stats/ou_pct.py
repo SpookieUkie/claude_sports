@@ -13,7 +13,10 @@ def _parts(session: Session, season_id: str, team_id: int):
     gp = session.scalar(select(TeamPeriodStats.gp).where(
         TeamPeriodStats.season_id == season_id, TeamPeriodStats.split == "all",
         TeamPeriodStats.team_id == team_id))
-    rec = session.scalar(select(OuRecord).where(OuRecord.split == "all", OuRecord.team_id == team_id))
+    from nhl.stats.ou_compute import season_label
+
+    rec = session.scalar(select(OuRecord).where(OuRecord.split == "all", OuRecord.team_id == team_id,
+                                                OuRecord.season == season_label(season_id)))
     return gp, rec
 
 

@@ -14,6 +14,7 @@ class Team(Base):
     full_name: Mapped[str] = mapped_column(String, unique=True)
     abbrev: Mapped[str | None] = mapped_column(String)
     division: Mapped[str | None] = mapped_column(String)
+    nhl_abbrev: Mapped[str | None] = mapped_column(String)
     aliases: Mapped[list[TeamAlias]] = relationship(back_populates="team")
 
 

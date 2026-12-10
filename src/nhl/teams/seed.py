@@ -23,7 +23,27 @@ COLUMN_SOURCES: dict[int, tuple[str, ...]] = {
     8: ("oddsshark",),  # I
     9: ("covers",),  # J SHORT
 }
-EXTRA_ALIASES = [("nhl_stats", "Montréal Canadiens", "Montreal Canadiens")]
+EXTRA_ALIASES = [
+    ("nhl_stats", "Montréal Canadiens", "Montreal Canadiens"),
+    ("nhl_stats", "Utah Mammoth", "Utah Hockey Club"),
+    ("schedule", "Utah Mammoth", "Utah Hockey Club"),
+    ("centsports", "Utah Mammoth", "Utah Hockey Club"),
+    ("schedule", "Montréal Canadiens", "Montreal Canadiens"),
+]
+
+# Official NHL abbreviations (api-web.nhle.com `abbrev`, nhl.com stats `opponentTeamAbbrev`).
+NHL_ABBREVS = {
+    "Anaheim Ducks": "ANA", "Boston Bruins": "BOS", "Buffalo Sabres": "BUF", "Calgary Flames": "CGY",
+    "Carolina Hurricanes": "CAR", "Chicago Blackhawks": "CHI", "Colorado Avalanche": "COL",
+    "Columbus Blue Jackets": "CBJ", "Dallas Stars": "DAL", "Detroit Red Wings": "DET", "Edmonton Oilers": "EDM",
+    "Florida Panthers": "FLA", "Los Angeles Kings": "LAK", "Minnesota Wild": "MIN", "Montreal Canadiens": "MTL",
+    "Nashville Predators": "NSH", "New Jersey Devils": "NJD", "New York Islanders": "NYI",
+    "New York Rangers": "NYR", "Ottawa Senators": "OTT", "Philadelphia Flyers": "PHI",
+    "Pittsburgh Penguins": "PIT", "San Jose Sharks": "SJS", "Seattle Kraken": "SEA", "St. Louis Blues": "STL",
+    "Tampa Bay Lightning": "TBL", "Toronto Maple Leafs": "TOR", "Utah Hockey Club": "UTA",
+    "Vancouver Canucks": "VAN", "Vegas Golden Knights": "VGK", "Washington Capitals": "WSH",
+    "Winnipeg Jets": "WPG",
+}
 
 
 def seed_teams(session: Session, csv_path: Path | None = None) -> int:
@@ -41,6 +61,11 @@ def seed_teams(session: Session, csv_path: Path | None = None) -> int:
             if value:
                 for source in sources:
                     add_alias(session, source, value, team)
+    for full, abbrev in NHL_ABBREVS.items():
+        team = session.scalar(select(Team).where(Team.full_name == full))
+        if team:
+            team.nhl_abbrev = abbrev
+            add_alias(session, "nhl_abbrev", abbrev, team)
     for source, alias, full in EXTRA_ALIASES:
         team = session.scalar(select(Team).where(Team.full_name == full))
         if team:

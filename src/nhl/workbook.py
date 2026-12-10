@@ -12,7 +12,11 @@ from nhl.stats.ou_import import import_ou_records
 from nhl.teams.seed import seed_teams
 
 
-def import_all(session: Session, season_id: str) -> list[str]:
+WORKBOOK_SEASON = "20242025"
+
+
+def import_all(session: Session, season_id: str = WORKBOOK_SEASON) -> list[str]:
+    """The workbook holds the 2024-25 season; season_id is kept for tests."""
     lines = [f"teams: {seed_teams(session)}"]
     lines.append(f"schedule: {import_schedule(session, season_id)} games")
     lines.append(f"goals by period: {import_goals_by_period(session, season_id)}")

@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-ODDS_RE = re.compile(r"^(?P<line>[+-]?\d+(?:\.\d+)?) \((?P<price>[+-]?\d+)\)$")
+ODDS_RE = re.compile(r"^(?:[OU] )?(?P<line>[+-]?\d+(?:\.\d+)?) ?\((?P<price>[+-]?\d+)\)$")
 ML_RE = re.compile(r"^[+-]?\d{3,4}$")
 
 
